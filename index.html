@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>相识计时</title>
+<title>我们的计时</title>
 <style>
   :root {
     color-scheme: dark;
@@ -25,53 +25,59 @@
     color: var(--white);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   }
+  .timers {
+    width: min(1040px, 100%);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
   .timer {
-    width: min(720px, 100%);
-    padding: clamp(24px, 5vw, 48px);
+    min-width: 0;
+    padding: clamp(22px, 4vw, 42px);
     background: radial-gradient(ellipse at 85% 0%, rgba(255,119,15,.09), transparent 42%), var(--panel);
     border: 1px solid #25282e;
     border-radius: 18px;
     text-align: center;
-    box-shadow: 0 24px 80px rgba(0,0,0,.28);
+    box-shadow: 0 24px 80px rgba(0,0,0,.24);
   }
   .eyebrow {
     margin: 0 0 24px;
     color: var(--muted);
-    font-size: 12px;
-    letter-spacing: .22em;
+    font-size: 13px;
+    letter-spacing: .18em;
   }
   .days {
     display: flex;
     justify-content: center;
     align-items: baseline;
-    gap: 10px;
+    gap: 8px;
     white-space: nowrap;
   }
   .days strong {
     color: var(--orange);
-    font-size: clamp(54px, 12vw, 88px);
+    font-size: clamp(42px, 6.5vw, 76px);
     line-height: 1;
     font-weight: 650;
     letter-spacing: -.055em;
     font-variant-numeric: tabular-nums;
   }
-  .days span { color: var(--muted); font-size: 16px; }
+  .days span { color: var(--muted); font-size: 15px; }
   .clock {
     display: flex;
     justify-content: center;
-    align-items: center;
-    gap: clamp(12px, 4vw, 28px);
+    align-items: baseline;
+    gap: clamp(9px, 2vw, 20px);
     margin-top: 22px;
     color: var(--white);
-    font-size: clamp(21px, 5vw, 30px);
+    font-size: clamp(17px, 2.6vw, 25px);
     font-variant-numeric: tabular-nums;
   }
-  .unit { display: flex; align-items: baseline; gap: 5px; }
-  .unit small { color: var(--muted); font-size: 12px; }
+  .unit { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+  .unit small { color: var(--muted); font-size: 11px; }
   .rule {
     width: 100%;
     height: 2px;
-    margin: 28px auto 18px;
+    margin: 26px auto 17px;
     background: linear-gradient(90deg, transparent, var(--orange), transparent);
     opacity: .9;
   }
@@ -79,36 +85,56 @@
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px 22px;
+    gap: 7px 18px;
     color: var(--muted);
     font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
   .calendar b { color: var(--white); font-weight: 550; }
-  @media (max-width: 420px) {
+  @media (max-width: 680px) {
     body { padding: 14px; }
-    .timer { border-radius: 14px; }
-    .clock { gap: 13px; }
-    .unit { gap: 3px; }
-    .unit small { font-size: 11px; }
+    .timers { grid-template-columns: 1fr; gap: 14px; max-width: 480px; }
+    .timer { border-radius: 14px; padding: 26px 20px; }
+    .days strong { font-size: clamp(54px, 14vw, 76px); }
+    .clock { gap: clamp(14px, 5vw, 24px); font-size: clamp(20px, 6vw, 26px); }
+    .unit small { font-size: 12px; }
   }
 </style>
 </head>
 <body>
-  <main class="timer" aria-live="off">
-    <p class="eyebrow">相 识 计 时</p>
-    <div class="days"><strong id="days">—</strong><span>天</span></div>
-    <div class="clock">
-      <div class="unit"><span id="hours">—</span><small>小时</small></div>
-      <div class="unit"><span id="minutes">—</span><small>分钟</small></div>
-      <div class="unit"><span id="seconds">—</span><small>秒</small></div>
-    </div>
-    <div class="rule"></div>
-    <div class="calendar" id="calendar">—</div>
+  <main class="timers" aria-label="双重计时">
+    <section class="timer" aria-live="off">
+      <p class="eyebrow">相 识 计 时</p>
+      <div class="days"><strong id="known-days">—</strong><span>天</span></div>
+      <div class="clock">
+        <div class="unit"><span id="known-hours">—</span><small>小时</small></div>
+        <div class="unit"><span id="known-minutes">—</span><small>分钟</small></div>
+        <div class="unit"><span id="known-seconds">—</span><small>秒</small></div>
+      </div>
+      <div class="rule"></div>
+      <div class="calendar" id="known-calendar">—</div>
+    </section>
+
+    <section class="timer" aria-live="off">
+      <p class="eyebrow">相 恋 计 时</p>
+      <div class="days"><strong id="love-days">—</strong><span>天</span></div>
+      <div class="clock">
+        <div class="unit"><span id="love-hours">—</span><small>小时</small></div>
+        <div class="unit"><span id="love-minutes">—</span><small>分钟</small></div>
+        <div class="unit"><span id="love-seconds">—</span><small>秒</small></div>
+      </div>
+      <div class="rule"></div>
+      <div class="calendar" id="love-calendar">—</div>
+    </section>
   </main>
 <script>
   // 不带时区的日期按打开页面的设备本地时间解析。
-  const knownSince = new Date("2023-05-19T19:48:21");
+  const timers = [
+    { prefix: "known", since: new Date("2023-05-19T19:48:21") },
+    // 只提供日期，因此按当地时间当天 00:00:00 开始计算。
+    { prefix: "love", since: new Date("2026-12-22T20:22:22") }
+  ];
+
   const $ = (id) => document.getElementById(id);
   const pad = (value) => String(value).padStart(2, "0");
 
@@ -129,28 +155,37 @@
     return { years, months, days };
   }
 
-  function updateTimer() {
-    const now = new Date();
-    const elapsedMs = Math.max(0, now - knownSince);
+  function updateTimer({ prefix, since }, now) {
+    const elapsedMs = Math.max(0, now - since);
     const totalSeconds = Math.floor(elapsedMs / 1000);
     const totalDays = Math.floor(totalSeconds / 86400);
     const hours = Math.floor((totalSeconds % 86400) / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
-    const calendar = calendarDuration(knownSince, now);
+    const calendar = calendarDuration(since, now);
 
-    $("days").textContent = totalDays.toLocaleString("zh-CN");
-    $("hours").textContent = pad(hours);
-    $("minutes").textContent = pad(minutes);
-    $("seconds").textContent = pad(seconds);
-    $("calendar").innerHTML = `<span><b>${calendar.years}</b> 年</span><span><b>${calendar.months}</b> 个月</span><span><b>${calendar.days}</b> 天</span>`;
+    $(`${prefix}-days`).textContent = totalDays.toLocaleString("zh-CN");
+    $(`${prefix}-hours`).textContent = pad(hours);
+    $(`${prefix}-minutes`).textContent = pad(minutes);
+    $(`${prefix}-seconds`).textContent = pad(seconds);
+    $(`${prefix}-calendar`).innerHTML =
+      `<span><b>${calendar.years}</b> 年</span>` +
+      `<span><b>${calendar.months}</b> 个月</span>` +
+      `<span><b>${calendar.days}</b> 天</span>`;
   }
 
-  if (Number.isNaN(knownSince.getTime())) {
-    $("calendar").textContent = "请检查起始时间格式";
+  function updateAll() {
+    const now = new Date();
+    timers.forEach(timer => updateTimer(timer, now));
+  }
+
+  if (timers.some(timer => Number.isNaN(timer.since.getTime()))) {
+    document.querySelectorAll(".calendar").forEach(node => {
+      node.textContent = "请检查起始时间格式";
+    });
   } else {
-    updateTimer();
-    setInterval(updateTimer, 1000);
+    updateAll();
+    setInterval(updateAll, 1000);
   }
 </script>
 </body>
