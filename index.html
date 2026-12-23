@@ -139,21 +139,70 @@
   const pad = (value) => String(value).padStart(2, "0");
 
   function calendarDuration(from, to) {
-    let years = to.getFullYear() - from.getFullYear();
-    let months = to.getMonth() - from.getMonth();
-    let days = to.getDate() - from.getDate();
-
-    if (days < 0) {
-      months--;
-      const previousMonth = new Date(to.getFullYear(), to.getMonth(), 0);
-      days += previousMonth.getDate();
-    }
-    if (months < 0) {
-      years--;
-      months += 12;
-    }
-    return { years, months, days };
+  if (to <= from) {
+    return { years: 0, months: 0, days: 0 };
   }
+
+  // 按目标月份最后一天进行日期修正
+  function addMonthsClamped(date, amount) {
+    const result = new Date(date);
+    const day = result.getDate();
+
+    result.setDate(1);
+    result.setMonth(result.getMonth() + amount);
+
+    const lastDay = new Date(
+      result.getFullYear(),
+      result.getMonth() + 1,
+      0
+    ).getDate();
+
+    result.setDate(Math.min(day, lastDay));
+
+    return result;
+  }
+
+  // 计算完整年份
+  let years = to.getFullYear() - from.getFullYear();
+
+  let cursor = addMonthsClamped(from, years * 12);
+
+  if (cursor > to) {
+    years--;
+    cursor = addMonthsClamped(from, years * 12);
+  }
+
+  // 计算完整月份
+  let months =
+    (to.getFullYear() - cursor.getFullYear()) * 12 +
+    (to.getMonth() - cursor.getMonth());
+
+  // 月份保持在 0 至 11 之间
+  months = Math.min(months, 11);
+
+  let monthCursor = addMonthsClamped(cursor, months);
+
+  if (monthCursor > to) {
+    months--;
+    monthCursor = addMonthsClamped(cursor, months);
+  }
+
+  // 计算剩余完整日历日
+  cursor = monthCursor;
+  let days = 0;
+
+  while (true) {
+    const next = new Date(cursor);
+    next.setDate(next.getDate() + 1);
+
+    if (next > to) break;
+
+    cursor = next;
+    days++;
+  }
+
+  return { years, months, days };
+}
 
   function updateTimer({ prefix, since }, now) {
     const elapsedMs = Math.max(0, now - since);
